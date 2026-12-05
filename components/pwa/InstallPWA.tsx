@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import InstallPopup from "./InstallPopup";
+import IOSInstallPopup from "./IOSInstallPopup";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -11,7 +12,10 @@ interface BeforeInstallPromptEvent extends Event {
   }>;
 }
 
+type DevicePlatform = "ios" | "android" | null;
+
 export default function InstallPWA() {
+  const [platform, setPlatform] = useState<DevicePlatform>(null);
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
 
@@ -23,17 +27,32 @@ export default function InstallPWA() {
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-    setIsInstalled(isStandalone);
+    if (isStandalone) {
+      setIsInstalled(true);
+      return;
+    }
 
-    if (isStandalone) return;
+    const userAgent = navigator.userAgent;
+    const isIOS =
+      /iPad|iPhone|iPod/.test(userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    const isAndroid = /Android/i.test(userAgent);
+
+    if (isIOS) {
+      setPlatform("ios");
+      setIsOpen(true);
+      return;
+    }
+
+    if (!isAndroid) return;
+
+    setPlatform("android");
 
     const handleBeforeInstall = (event: Event) => {
       event.preventDefault();
 
-      setDeferredPrompt(
-        event as BeforeInstallPromptEvent,
-      );
-
+      setDeferredPrompt(event as BeforeInstallPromptEvent);
       setIsOpen(true);
     };
 
@@ -43,51 +62,52 @@ export default function InstallPWA() {
       setDeferredPrompt(null);
     };
 
-    window.addEventListener(
-      "beforeinstallprompt",
-      handleBeforeInstall,
-    );
-
-    window.addEventListener(
-      "appinstalled",
-      handleInstalled,
-    );
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleInstalled);
 
     return () => {
-      window.removeEventListener(
-        "beforeinstallprompt",
-        handleBeforeInstall,
-      );
-
-      window.removeEventListener(
-        "appinstalled",
-        handleInstalled,
-      );
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleInstalled);
     };
   }, []);
 
   const handleInstall = async () => {
     if (!deferredPrompt) return;
 
-    await deferredPrompt.prompt();
+    try {
+      await deferredPrompt.prompt();
 
-    const result = await deferredPrompt.userChoice;
+      const result = await deferredPrompt.userChoice;
 
-    if (result.outcome === "accepted") {
-      setIsInstalled(true);
+      if (result.outcome === "accepted") {
+        setIsInstalled(true);
+      }
+    } finally {
+      setDeferredPrompt(null);
+      setIsOpen(false);
     }
-
-    setDeferredPrompt(null);
-    setIsOpen(false);
   };
 
-  if (isInstalled || !deferredPrompt) return null;
+  if (isInstalled) return null;
 
-  return (
-    <InstallPopup
-      isOpen={isOpen}
-      onClose={() => setIsOpen(false)}
-      onInstall={handleInstall}
-    />
-  );
+  if (platform === "ios") {
+    return (
+      <IOSInstallPopup
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+      />
+    );
+  }
+
+  if (platform === "android") {
+    return (
+      <InstallPopup
+        isOpen={isOpen && !!deferredPrompt}
+        onClose={() => setIsOpen(false)}
+        onInstall={handleInstall}
+      />
+    );
+  }
+
+  return null;
 }
