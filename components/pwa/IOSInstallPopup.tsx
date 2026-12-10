@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 interface IOSInstallPopupProps {
   isOpen: boolean;
   onClose: () => void;
@@ -15,11 +17,13 @@ export default function IOSInstallPopup({
     <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
         <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-100">
-          <img
-            src="/icons/icon-192.png"
-            alt="App Icon"
-            className="h-16 w-16 rounded-xl"
-          />
+          <Image
+                      src="/icons/icon-192.png"
+                      alt="App Icon"
+                      width={64}
+                      height={64}
+                      className="size-16 object-contain"
+                    />
         </div>
 
         <h2 className="mb-2 text-xl font-bold text-gray-900">

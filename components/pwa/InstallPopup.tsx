@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 interface InstallPopupProps {
   isOpen: boolean;
   onClose: () => void;
@@ -15,24 +17,23 @@ export default function InstallPopup({
 
   return (
     <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-
       <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-
         <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-100">
-          <img
+          
+          <Image
             src="/icons/icon-192.png"
             alt="App Icon"
-            className="h-16 w-16 rounded-xl"
+            width={64}
+            height={64}
+            className="size-16 object-contain"
           />
         </div>
 
-        <h2 className="mb-2 text-xl font-bold text-gray-900">
-          نصب اپلیکیشن
-        </h2>
+        <h2 className="mb-2 text-xl font-bold text-gray-900">نصب اپلیکیشن</h2>
 
         <p className="mb-6 text-sm leading-7 text-gray-600">
-          برای دسترسی سریع‌تر و تجربه بهتر،
-          اپلیکیشن ما را روی گوشی خود نصب کنید.
+          برای دسترسی سریع‌تر و تجربه بهتر، اپلیکیشن ما را روی گوشی خود نصب
+          کنید.
         </p>
 
         <button
@@ -48,7 +49,6 @@ export default function InstallPopup({
         >
           فعلاً نه
         </button>
-
       </div>
     </div>
   );
