@@ -3,13 +3,14 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { userInfo } from "@/config/conf";
 import InstallPWA from "@/components/pwa/InstallPWA";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const vazirmatn = localFont({
   src: "../public/fonts/vazirmatn/Vazirmatn-Regular.ttf",
   variable: "--font-vazirmatn",
   display: "swap",
   weight: "400",
-  preload: true,
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fa" dir="rtl" className={`${vazirmatn.variable} antialiased`}>
       <body className="flex h-screen flex-col overflow-hidden select-none">
+        <SpeedInsights/>
         <InstallPWA/>
         <main className="flex-1">{children}</main>
       </body>
